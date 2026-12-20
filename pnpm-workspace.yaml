@@ -1,2 +1,10 @@
 packages:
   - "packages/*"
+
+allowBuilds:
+  onnxruntime-node: false
+  protobufjs: false
+
+ignoredBuiltDependencies:
+  - onnxruntime-node
+  - protobufjs

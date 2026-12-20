@@ -59,7 +59,7 @@ const server = spawn(
   },
 );
 
-let exitCode = 1;
+let exitCode;
 try {
   await waitForServer(url);
   const child = spawn(process.execPath, [pwBin, "test", ...process.argv.slice(2)], {

@@ -22,6 +22,7 @@ Probe → Decide → Load → Run → Learn
 - **Runtime Isolation & Storage**: Web Workers for inference; Cache API / OPFS + Service Worker for offline app shell & model weights.
 - **Backend & Hosting**: Cloudflare Workers + D1 (validated with `zod`), Cloudflare Pages.
 - **Testing & CI**: Vitest (unit tests with mocked `navigator` and real device-profile fixtures), Playwright (Chromium), GitHub Actions.
+  - **CI Browser Note**: Local Windows runs reuse the locally installed Google Chrome via `scripts/run-e2e.mjs` when `CI` is unset. CI workflows **must** run `pnpm exec playwright install chromium` (or `npx playwright install --with-deps chromium` on Linux runners) before executing `pnpm run test:e2e`.
 - **Exact Pinning**: All dependencies pinned to exact versions (no `^` or `~`) checked directly against npm before installation.
 
 ## Repository Layout
