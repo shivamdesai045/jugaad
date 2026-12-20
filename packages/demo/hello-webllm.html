@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jugaad.js — Hello WebLLM</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      body {
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+      }
+      pre {
+        border: 1px solid currentColor;
+        border-radius: 8px;
+        padding: 1rem;
+        overflow-x: auto;
+        white-space: pre-wrap;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <p><a href="./index.html">← Back</a></p>
+    <h1>Hello WebLLM</h1>
+    <p>
+      Lazy-loads <code>@mlc-ai/web-llm</code> and verifies WebGPU adapter availability (WebLLM
+      requires WebGPU). No model weights are downloaded automatically.
+    </p>
+    <p>
+      <strong>Backend:</strong> <span id="backend">checking…</span>
+    </p>
+    <button id="load-btn" type="button">Load WebLLM runtime</button>
+    <pre id="output">Initializing…</pre>
+    <script type="module" src="/src/hello-webllm.ts"></script>
+  </body>
+</html>

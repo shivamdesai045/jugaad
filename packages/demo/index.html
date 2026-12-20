@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jugaad.js — Phase 0 Foundations</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      body {
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+      }
+      .cards {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+      a.card {
+        display: block;
+        border: 1px solid currentColor;
+        border-radius: 10px;
+        padding: 1rem;
+        text-decoration: none;
+        color: inherit;
+      }
+      a.card:hover {
+        opacity: 0.85;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Jugaad.js — Phase 0 Hello Pages</h1>
+    <p>
+      Pipeline: <code>Probe → Decide → Load → Run → Learn</code>. Both hello pages lazy-load their
+      AI runtime only when opened or triggered and print the exact backend that ran (or why it was
+      unavailable).
+    </p>
+    <div class="cards">
+      <a class="card" href="./hello-transformers.html">
+        <h2>Transformers.js v4</h2>
+        <p>Checks WebGPU with WASM fallback and prints the active runtime backend.</p>
+      </a>
+      <a class="card" href="./hello-webllm.html">
+        <h2>WebLLM</h2>
+        <p>Checks WebGPU adapter availability for MLC WebLLM and prints backend status.</p>
+      </a>
+    </div>
+    <p id="core-info">Checking @jugaad/core…</p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
