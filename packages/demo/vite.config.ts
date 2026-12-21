@@ -1,7 +1,29 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { defineConfig } from "vite";
+import { defaultClientConditions, defineConfig } from "vite";
+
+function readOrtWebVersion(): string {
+  const lockfilePath = resolve(import.meta.dirname, "../../pnpm-lock.yaml");
+  const lockfile = readFileSync(lockfilePath, "utf8");
+  const match = lockfile.match(/^\s*['"]?onnxruntime-web@([^'":\s]+)['"]?:/m);
+  if (!match?.[1]) {
+    throw new Error("Could not find exact onnxruntime-web version in pnpm-lock.yaml");
+  }
+  return match[1];
+}
+
+const ortWebVersion = readOrtWebVersion();
 
 export default defineConfig({
+  define: {
+    __ORT_WASM_VERSION__: JSON.stringify(ortWebVersion),
+  },
+  resolve: {
+    // Use onnxruntime-web's external-WASM entry (ort.webgpu.min.mjs) instead of
+    // ort.webgpu.bundle.min.mjs so Vite does not emit the 25.6 MiB .wasm asset
+    // into dist/ (exceeds Cloudflare Pages' 25 MiB per-file limit).
+    conditions: ["onnxruntime-web-use-extern-wasm", ...defaultClientConditions],
+  },
   build: {
     target: "es2022",
     rollupOptions: {

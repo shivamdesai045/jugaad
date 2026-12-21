@@ -52,13 +52,24 @@ async function inspectRuntime(loadPackage: boolean): Promise<void> {
     if (outputEl) outputEl.textContent = "Lazy-loading @huggingface/transformers…";
     try {
       const transformers = await import("@huggingface/transformers");
+      const ortCdnBase = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${__ORT_WASM_VERSION__}/dist/`;
+      const wasmPaths = {
+        mjs: `${ortCdnBase}ort-wasm-simd-threaded.asyncify.mjs`,
+        wasm: `${ortCdnBase}ort-wasm-simd-threaded.asyncify.wasm`,
+      };
+      if (transformers.env.backends.onnx?.wasm) {
+        transformers.env.backends.onnx.wasm.wasmPaths = wasmPaths;
+      }
       info.packageLoaded = true;
       info.envVersion = transformers.env.version;
+      info.ortWasmVersion = __ORT_WASM_VERSION__;
+      info.wasmPaths = wasmPaths;
+      info.crossOriginIsolated = globalThis.crossOriginIsolated;
       info.note =
         selectedBackend === "webgpu"
-          ? "Ready to run on WebGPU (with WASM fallback)."
+          ? "Ready to run on WebGPU (with WASM fallback loaded from pinned jsDelivr CDN)."
           : selectedBackend === "wasm"
-            ? "WebGPU unavailable; Transformers.js will fall back to WASM."
+            ? "WebGPU unavailable; Transformers.js will fall back to WASM loaded from pinned jsDelivr CDN."
             : "Neither WebGPU nor WASM available.";
     } catch (err) {
       info.error = err instanceof Error ? err.message : String(err);

@@ -33,6 +33,85 @@ test.describe("Phase 0 smoke, offline, and throttling", () => {
     await expect(output).toContainText(`"selectedBackend": "${detected}"`);
   });
 
+  test("CDN ORT wasm and mjs load cleanly under COOP/COEP with no console errors", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    const failedResponses: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        consoleErrors.push(`${msg.text()} (${msg.location().url})`);
+      }
+    });
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("response", (res) => {
+      if (res.status() >= 400) failedResponses.push(`${res.status()} ${res.url()}`);
+    });
+
+    await page.goto("/hello-transformers.html");
+    await page.getByRole("button", { name: /Load Transformers\.js runtime/i }).click();
+    const output = page.locator("#output");
+    await expect(output).toContainText('"packageLoaded": true', { timeout: 20_000 });
+
+    const payload = JSON.parse((await output.textContent()) ?? "{}") as {
+      ortWasmVersion?: string;
+      crossOriginIsolated?: boolean;
+      wasmPaths?: { mjs?: string; wasm?: string };
+    };
+
+    expect(payload.crossOriginIsolated).toBe(true);
+    expect(payload.ortWasmVersion).toBeTruthy();
+    expect(payload.ortWasmVersion).not.toBe("latest");
+    expect(payload.wasmPaths?.wasm).toMatch(
+      /^https:\/\/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^/]+\/dist\/ort-wasm-simd-threaded\.asyncify\.wasm$/,
+    );
+    expect(payload.wasmPaths?.mjs).toMatch(
+      /^https:\/\/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^/]+\/dist\/ort-wasm-simd-threaded\.asyncify\.mjs$/,
+    );
+
+    // Confirm both the .wasm binary and .mjs loader actually load under COEP: require-corp
+    const wasmUrl = payload.wasmPaths?.wasm ?? "";
+    const mjsUrl = payload.wasmPaths?.mjs ?? "";
+    const result = await page.evaluate(
+      async ({ wasm, mjs }) => {
+        const [wasmRes, mjsRes] = await Promise.all([fetch(wasm), fetch(mjs)]);
+        const wasmCorp = wasmRes.headers.get("cross-origin-resource-policy");
+        const mjsCorp = mjsRes.headers.get("cross-origin-resource-policy");
+        const buf = wasmRes.ok ? await wasmRes.arrayBuffer() : new ArrayBuffer(0);
+        const header = Array.from(new Uint8Array(buf.slice(0, 4)));
+        const mjsLen = mjsRes.ok ? (await mjsRes.text()).length : 0;
+        return {
+          wasmStatus: wasmRes.status,
+          wasmContentType: wasmRes.headers.get("content-type"),
+          wasmCorp,
+          wasmBytes: buf.byteLength,
+          wasmHeader: header,
+          mjsStatus: mjsRes.status,
+          mjsCorp,
+          mjsLen,
+        };
+      },
+      { wasm: wasmUrl, mjs: mjsUrl },
+    );
+
+    expect(result.wasmStatus).toBe(200);
+    expect(result.wasmContentType).toContain("application/wasm");
+    expect(result.wasmCorp).toBe("cross-origin");
+    expect(result.wasmBytes).toBeGreaterThan(20 * 1024 * 1024);
+    expect(result.wasmHeader).toEqual([0x00, 0x61, 0x73, 0x6d]);
+    expect(result.mjsStatus).toBe(200);
+    expect(result.mjsCorp).toBe("cross-origin");
+    expect(result.mjsLen).toBeGreaterThan(1000);
+
+    expect(failedResponses).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
   test("WebGPU adapter smoke check (skips honestly if unavailable)", async ({ page }) => {
     await page.goto("/hello-transformers.html");
     const gpuAvailable = await page.evaluate(async () => {
