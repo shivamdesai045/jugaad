@@ -3,7 +3,7 @@ import { checkAvailableBackends, JUGAAD_VERSION, PIPELINE_STAGES } from "./index
 
 describe("@jugaad/core foundations", () => {
   it("exposes version and pipeline stages", () => {
-    expect(JUGAAD_VERSION).toBe("0.0.0");
+    expect(JUGAAD_VERSION).toBe("0.2.0");
     expect(PIPELINE_STAGES).toEqual(["probe", "decide", "load", "run", "learn"]);
   });
 

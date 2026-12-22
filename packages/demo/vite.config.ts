@@ -24,11 +24,16 @@ export default defineConfig({
     // into dist/ (exceeds Cloudflare Pages' 25 MiB per-file limit).
     conditions: ["onnxruntime-web-use-extern-wasm", ...defaultClientConditions],
   },
+  worker: {
+    format: "es",
+  },
   build: {
     target: "es2022",
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, "index.html"),
+        probe: resolve(import.meta.dirname, "probe.html"),
+        models: resolve(import.meta.dirname, "models.html"),
         transformers: resolve(import.meta.dirname, "hello-transformers.html"),
         webllm: resolve(import.meta.dirname, "hello-webllm.html"),
       },

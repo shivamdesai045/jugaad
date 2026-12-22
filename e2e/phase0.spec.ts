@@ -4,9 +4,9 @@ test.describe("Phase 0 smoke, offline, and throttling", () => {
   test("index page renders links and @jugaad/core info", async ({ page }) => {
     await page.goto("/index.html");
     await expect(page.getByRole("heading", { name: /Jugaad\.js/i })).toBeVisible();
-    await expect(page.locator("#core-info")).toContainText("@jugaad/core v0.0.0");
+    await expect(page.locator("#core-info")).toContainText("@jugaad/core v0.2.0");
     await expect(page.getByRole("link", { name: /Transformers\.js v4/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /WebLLM/i })).toBeVisible();
+    await expect(page.locator('a[href="./hello-webllm.html"]')).toBeVisible();
   });
 
   test("hello-transformers page detects backend and lazy-loads runtime", async ({ page }) => {

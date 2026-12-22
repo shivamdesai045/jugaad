@@ -1,6 +1,6 @@
 {
   "name": "@jugaad/core",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "description": "Device-aware browser AI probing, policy selection, resilient loading, and worker runtimes.",
   "type": "module",
   "sideEffects": false,
@@ -11,11 +11,25 @@
     ".": {
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
-    }
+    },
+    "./models.json": "./models.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "models.json"
   ],
+  "peerDependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@mlc-ai/web-llm": "0.2.89"
+  },
+  "peerDependenciesMeta": {
+    "@huggingface/transformers": {
+      "optional": true
+    },
+    "@mlc-ai/web-llm": {
+      "optional": true
+    }
+  },
   "scripts": {
     "build": "tsdown",
     "type-check": "tsc -p tsconfig.json"

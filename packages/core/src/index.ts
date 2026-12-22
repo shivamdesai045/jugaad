@@ -1,4 +1,4 @@
-export const JUGAAD_VERSION = "0.0.0";
+export const JUGAAD_VERSION = "0.2.0";
 
 export const PIPELINE_STAGES = ["probe", "decide", "load", "run", "learn"] as const;
 export type PipelineStage = (typeof PIPELINE_STAGES)[number];
@@ -15,9 +15,9 @@ export interface BackendCheck {
 }
 
 /**
- * Lightweight Phase 0 backend capability check.
- * Full `probe()` with confidence labels, adapter limits, storage, and
- * micro-benchmark is implemented in Phase 1.
+ * Lightweight synchronous backend capability check.
+ * For full device profiling with confidence labels, limits, storage, and
+ * micro-benchmark, use `probe()`.
  */
 export function checkAvailableBackends(nav?: Partial<Navigator>): BackendCheck {
   const targetNav = nav ?? (typeof navigator !== "undefined" ? navigator : undefined);
@@ -55,3 +55,49 @@ export function checkAvailableBackends(nav?: Partial<Navigator>): BackendCheck {
     reason: "Neither WebGPU nor WebAssembly is available in this runtime.",
   };
 }
+
+export { probe } from "./probe/probe.js";
+export type {
+  BrowserFamily,
+  Confidence,
+  DeviceProfile,
+  GpuBucket,
+  MicroBenchmarkProfile,
+  MinimalGpuAdapter,
+  MinimalGpuAdapterInfo,
+  MinimalUserAgentBrand,
+  MinimalUserAgentData,
+  OsFamily,
+  PlatformProfile,
+  ProbeError,
+  ProbeField,
+  ProbeMeta,
+  ProbeNavigatorLike,
+  ProbeOptions,
+  StorageProfile,
+  WasmProfile,
+  WebGpuLimitsProfile,
+  WebGpuProfile,
+} from "./probe/types.js";
+
+export { getModelById, getModelCatalog, listModels, MODEL_TIERS } from "./runtime/catalog.js";
+export { detectChromePromptApi } from "./runtime/prompt-api.js";
+export { BaseWorkerAdapter } from "./runtime/base-worker-adapter.js";
+export { TransformersAdapter } from "./runtime/transformers-adapter.js";
+export { WebLLMAdapter } from "./runtime/webllm-adapter.js";
+export type {
+  AdapterOptions,
+  GenerateOptions,
+  LoadProgress,
+  ModelCatalog,
+  ModelEntry,
+  ModelTier,
+  OnProgress,
+  PeakMemorySource,
+  PromptApiStatus,
+  RuntimeAdapter,
+  RuntimeState,
+  RuntimeStats,
+  TokenChunk,
+  WorkerLike,
+} from "./runtime/types.js";
